@@ -63,13 +63,14 @@ class LawAgent:
 
     def _build_user_message(self, user_request: str) -> str:
         """Retrieve RAG context and prepend it to the user's question."""
-        rag_context = retrieve(user_request, top_k=5)
+        rag_context = retrieve(user_request, top_k=8)
         if rag_context:
             return (
-                "### Relevant excerpts from the Malaysia Penal Code:\n\n"
+                "### Retrieved Legal Context\n"
+                "(Answer using ONLY the excerpts below. Do not use outside knowledge.)\n\n"
                 f"{rag_context}\n\n"
                 "---\n\n"
-                f"### User question:\n{user_request}"
+                f"### User Question:\n{user_request}"
             )
         return user_request
 

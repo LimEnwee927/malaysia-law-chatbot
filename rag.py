@@ -222,6 +222,7 @@ def retrieve(query: str, top_k: int = 5) -> str:
     for i in indices[0]:
         if 0 <= i < len(documents):
             doc = documents[i]
-            results.append(f"[Source: {doc['source']}]\n{doc['text']}")
+            source_label = os.path.splitext(os.path.basename(doc['source']))[0]
+            results.append(f"[Source: {source_label}]\n{doc['text']}")
 
     return "\n\n---\n\n".join(results)
