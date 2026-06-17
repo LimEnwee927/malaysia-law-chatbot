@@ -32,6 +32,13 @@ html, body {
   gap: 8px;
 }
 
+.topbar-sub {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #6b7280;
+  margin-left: 6px;
+}
+
 .reset-btn {
   background: #333;
   color: #ccc;
@@ -79,8 +86,8 @@ html, body {
   font-size: 0.75rem;
   font-weight: 600;
   flex-shrink: 0;
-  background: #333;
-  color: #ccc;
+  background: #1e3a5f;
+  color: #93c5fd;
 }
 
 .msg-row.user .avatar {

@@ -75,7 +75,7 @@ function addMessage(role, text) {
 
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "You" : "⚖️";
+  avatar.textContent = role === "user" ? "You" : "J";
 
   const bubble = document.createElement("div");
   bubble.className = "bubble";
@@ -111,7 +111,7 @@ function addThinking() {
   const id = "thinking-" + Date.now();
   row.id = id;
   row.innerHTML = `
-    <div class="avatar">⚖️</div>
+    <div class="avatar">J</div>
     <div class="bubble thinking"><span></span><span></span><span></span></div>
   `;
   chatbox.appendChild(row);
