@@ -1,25 +1,37 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>⚖️ Malaysia Law Assistant</title>
-    <link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malaysia Law Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
-
 <body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span>⚖️</span>
+        <span>Malaysia Law Assistant</span>
+      </div>
+      <button class="reset-btn" onclick="resetChat()">New Chat</button>
+    </header>
 
-<div class="container">
-    <h1>⚖️ Malaysia Law Assistant</h1>
-    <p class="subtitle">Powered by RAG + Groq LLM</p>
+    <main id="chatbox"></main>
 
-    <div id="chatbox"></div>
+    <footer class="input-bar">
+      <div class="input-wrap">
+        <textarea id="userInput" rows="1" placeholder="Ask a legal question..."></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+      <p class="disclaimer">For reference only. Consult a qualified lawyer for legal advice.</p>
+    </footer>
+  </div>
 
-    <div class="input-area">
-        <input id="userInput" type="text" placeholder="Ask a legal question...">
-        <button onclick="sendMessage()">Send</button>
-    </div>
-</div>
-
-<script src="/static/app.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

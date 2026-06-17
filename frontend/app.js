@@ -1,59 +1,125 @@
 const SESSION_KEY = "law_chat_session_id";
 
-async function sendMessage() {
-    const input = document.getElementById("userInput");
-    const message = input.value.trim();
-    if (!message) return;
+marked.setOptions({ breaks: true });
 
-    addMessage("You", message);
-    input.value = "";
+document.addEventListener("DOMContentLoaded", () => {
+  const ta = document.getElementById("userInput");
 
-    const loadingId = addLoadingMessage();
-    const sessionId = localStorage.getItem(SESSION_KEY);
-
-    try {
-        const res = await fetch("/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message, session_id: sessionId })
-        });
-
-        removeLoadingMessage(loadingId);
-        const data = await res.json();
-
-        if (data.session_id) {
-            localStorage.setItem(SESSION_KEY, data.session_id);
-        }
-
-        addMessage("Bot", data.error ? "Error: " + data.error : data.reply);
-
-    } catch (err) {
-        removeLoadingMessage(loadingId);
-        addMessage("Bot", "Server error: " + err.message);
+  // Enter sends, Shift+Enter adds newline
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
     }
+  });
+
+  // Auto-grow textarea
+  ta.addEventListener("input", () => {
+    ta.style.height = "auto";
+    ta.style.height = ta.scrollHeight + "px";
+  });
+});
+
+async function sendMessage() {
+  const input = document.getElementById("userInput");
+  const message = input.value.trim();
+  if (!message) return;
+
+  addMessage("user", message);
+  input.value = "";
+  input.style.height = "auto";
+
+  const loadingId = addThinking();
+  const sessionId = localStorage.getItem(SESSION_KEY);
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, session_id: sessionId })
+    });
+
+    removeThinking(loadingId);
+    const data = await res.json();
+
+    if (data.session_id) {
+      localStorage.setItem(SESSION_KEY, data.session_id);
+    }
+
+    addMessage("bot", data.error ? "Error: " + data.error : data.reply);
+
+  } catch (err) {
+    removeThinking(loadingId);
+    addMessage("bot", "Connection error: " + err.message);
+  }
 }
 
-function addLoadingMessage() {
-    const chatbox = document.getElementById("chatbox");
-    const msg = document.createElement("div");
-    msg.className = "bot-msg";
-    msg.id = "loading-" + Date.now();
-    msg.innerHTML = "<b>Bot:</b> <i>Thinking...</i>";
-    chatbox.appendChild(msg);
-    chatbox.scrollTop = chatbox.scrollHeight;
-    return msg.id;
+async function resetChat() {
+  const sessionId = localStorage.getItem(SESSION_KEY);
+  if (sessionId) {
+    await fetch("/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId })
+    });
+    localStorage.removeItem(SESSION_KEY);
+  }
+  document.getElementById("chatbox").innerHTML = "";
 }
 
-function removeLoadingMessage(id) {
-    const el = document.getElementById(id);
-    if (el) el.remove();
+function addMessage(role, text) {
+  const chatbox = document.getElementById("chatbox");
+
+  const row = document.createElement("div");
+  row.className = `msg-row ${role}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "You" : "⚖️";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+
+  if (role === "bot") {
+    // Detect citation block starting with **Legal Ref...
+    const citationMatch = text.match(/(\*\*Legal Ref[^\n]*\*\*[\s\S]*)$/i);
+    if (citationMatch) {
+      const mainText = text.slice(0, text.indexOf(citationMatch[0])).trim();
+      bubble.innerHTML = marked.parse(mainText);
+
+      const cite = document.createElement("div");
+      cite.className = "citation-block";
+      cite.innerHTML = marked.parse(citationMatch[0]);
+      bubble.appendChild(cite);
+    } else {
+      bubble.innerHTML = marked.parse(text);
+    }
+  } else {
+    bubble.textContent = text;
+  }
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chatbox.appendChild(row);
+  chatbox.scrollTop = chatbox.scrollHeight;
 }
 
-function addMessage(sender, text) {
-    const chatbox = document.getElementById("chatbox");
-    const msg = document.createElement("div");
-    msg.className = sender === "You" ? "user-msg" : "bot-msg";
-    msg.innerHTML = `<b>${sender}:</b> ${text}`;
-    chatbox.appendChild(msg);
-    chatbox.scrollTop = chatbox.scrollHeight;
+function addThinking() {
+  const chatbox = document.getElementById("chatbox");
+  const row = document.createElement("div");
+  row.className = "msg-row bot";
+  const id = "thinking-" + Date.now();
+  row.id = id;
+  row.innerHTML = `
+    <div class="avatar">⚖️</div>
+    <div class="bubble thinking"><span></span><span></span><span></span></div>
+  `;
+  chatbox.appendChild(row);
+  chatbox.scrollTop = chatbox.scrollHeight;
+  return id;
+}
+
+function removeThinking(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
 }
