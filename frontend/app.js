@@ -81,8 +81,9 @@ function addMessage(role, text) {
   bubble.className = "bubble";
 
   if (role === "bot") {
-    // Split off citation block — matches **Legal Ref... or ## Legal Ref... variants
-    const citIdx = text.search(/(?:\*{1,2}|#{1,3} ?)Legal Ref/i);
+    // Split off citation block — catches **Legal References:, ## Legal References:,
+    // **References:, ## References:, and plain Legal References: variants
+    const citIdx = text.search(/(?:\*+|#{1,3}\s*)?Legal\s+References?:|(?:\*+|#{1,3}\s*)References?:/i);
     if (citIdx > 0) {
       const mainText = text.slice(0, citIdx).trim();
       const citText  = text.slice(citIdx).trim();
