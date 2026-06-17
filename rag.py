@@ -102,7 +102,7 @@ def save_rag() -> None:
     print(f"[RAG] Saved {len(documents)} chunks to disk.")
 
 
-def load_rag(pdf_path: str = "penal.pdf") -> None:
+def load_rag(pdf_dir: str = "legal_documents") -> None:
     global documents, index
 
     if os.path.exists(DOCS_FILE) and os.path.exists(INDEX_FILE):
@@ -112,13 +112,22 @@ def load_rag(pdf_path: str = "penal.pdf") -> None:
         print(f"[RAG] Loaded {len(documents)} chunks from disk. Ready.")
 
     else:
-        print(f"[RAG] No saved index found. Ingesting '{pdf_path}'...")
-        if not os.path.exists(pdf_path):
+        if not os.path.isdir(pdf_dir):
             raise FileNotFoundError(
-                f"'{pdf_path}' not found. Place the Malaysia Penal Code PDF "
-                "in the same folder as app.py and try again."
+                f"Directory '{pdf_dir}' not found. "
+                "Place your legal PDF files there and try again."
             )
-        ingest_pdf(pdf_path)
+        pdfs = sorted([
+            os.path.join(pdf_dir, f)
+            for f in os.listdir(pdf_dir)
+            if f.lower().endswith(".pdf")
+        ])
+        if not pdfs:
+            raise FileNotFoundError(f"No PDF files found in '{pdf_dir}'.")
+        print(f"[RAG] No saved index found. Ingesting {len(pdfs)} PDF(s)...")
+        for pdf in pdfs:
+            print(f"[RAG]   → {os.path.basename(pdf)}")
+            ingest_pdf(pdf)
         print(f"[RAG] Ingestion complete. {len(documents)} chunks indexed.")
 
 
