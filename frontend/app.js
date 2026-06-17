@@ -81,15 +81,16 @@ function addMessage(role, text) {
   bubble.className = "bubble";
 
   if (role === "bot") {
-    // Detect citation block starting with **Legal Ref...
-    const citationMatch = text.match(/(\*\*Legal Ref[^\n]*\*\*[\s\S]*)$/i);
-    if (citationMatch) {
-      const mainText = text.slice(0, text.indexOf(citationMatch[0])).trim();
+    // Split off citation block — matches **Legal Ref... or ## Legal Ref... variants
+    const citIdx = text.search(/(?:\*{1,2}|#{1,3} ?)Legal Ref/i);
+    if (citIdx > 0) {
+      const mainText = text.slice(0, citIdx).trim();
+      const citText  = text.slice(citIdx).trim();
       bubble.innerHTML = marked.parse(mainText);
 
       const cite = document.createElement("div");
       cite.className = "citation-block";
-      cite.innerHTML = marked.parse(citationMatch[0]);
+      cite.innerHTML = marked.parse(citText);
       bubble.appendChild(cite);
     } else {
       bubble.innerHTML = marked.parse(text);
