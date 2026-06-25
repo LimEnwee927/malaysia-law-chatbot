@@ -406,7 +406,15 @@ def retrieve(query: str, top_k: int = 8) -> str:
     if index is None or len(documents) == 0:
         return ""
 
+    # Exact citation lookup always uses the raw query — it matches literal
+    # section numbers and act names, so expansion would only add noise.
     exact = _exact_citation_lookup(query)
-    results = exact[:top_k] if exact else _hybrid_retrieve(query, top_k)
+    if exact:
+        results = exact[:top_k]
+    else:
+        # Lazy import keeps rag.py usable standalone (e.g. re-indexing PDFs)
+        # without requiring a live Groq key.
+        from query_expansion import build_retrieval_query
+        results = _hybrid_retrieve(build_retrieval_query(query), top_k)
 
     return "\n\n---\n\n".join(_format_chunk(d) for d in results)
