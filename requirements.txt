@@ -8,3 +8,4 @@ numpy
 faiss-cpu
 fastembed
 pypdf
+rank_bm25
